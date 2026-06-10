@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RestaurantOS — Sistema de Gestión</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🍽</div>
+    <div class="brand-text">
+      <span class="brand-name">RestaurantOS</span>
+      <span class="brand-sub">Sistema de Gestión</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-module="dashboard">
+      <span class="nav-icon">▦</span>
+      <span class="nav-label">Dashboard</span>
+    </a>
+    <a href="#" class="nav-item" data-module="pos">
+      <span class="nav-icon">⊞</span>
+      <span class="nav-label">POS</span>
+    </a>
+    <a href="#" class="nav-item" data-module="ventas">
+      <span class="nav-icon">◈</span>
+      <span class="nav-label">Ventas</span>
+    </a>
+    <a href="#" class="nav-item" data-module="clientes">
+      <span class="nav-icon">◉</span>
+      <span class="nav-label">Clientes</span>
+    </a>
+    <a href="#" class="nav-item" data-module="productos">
+      <span class="nav-icon">⬡</span>
+      <span class="nav-label">Productos</span>
+    </a>
+    <a href="#" class="nav-item" data-module="cuentas">
+      <span class="nav-icon">◆</span>
+      <span class="nav-label">Cuentas por Cobrar</span>
+    </a>
+    <a href="#" class="nav-item" data-module="caja">
+      <span class="nav-icon">▣</span>
+      <span class="nav-label">Caja</span>
+    </a>
+    <a href="#" class="nav-item" data-module="reportes">
+      <span class="nav-icon">◐</span>
+      <span class="nav-label">Reportes</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="user-avatar">AD</div>
+      <div class="user-info">
+        <span class="user-name">Administrador</span>
+        <span class="user-role">Propietario</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════════════════ -->
+<div class="main-wrapper">
+  <header class="topbar">
+    <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <div class="topbar-right">
+      <span class="topbar-date" id="topbarDate"></span>
+    </div>
+  </header>
+
+  <main class="content-area" id="contentArea">
+
+    <!-- ════════ DASHBOARD ════════ -->
+    <section class="module active" id="mod-dashboard">
+      <div class="module-header">
+        <h1>Dashboard</h1>
+        <p class="module-subtitle">Resumen general del negocio</p>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-blue">◈</div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpi-ventasHoy">S/ 0.00</div>
+            <div class="kpi-label">Ventas del Día</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-green">◈</div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpi-ventasMes">S/ 0.00</div>
+            <div class="kpi-label">Ventas del Mes</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-teal">▣</div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpi-cobrado">S/ 0.00</div>
+            <div class="kpi-label">Total Cobrado</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-amber">◆</div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpi-pendiente">S/ 0.00</div>
+            <div class="kpi-label">Pendiente por Cobrar</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-red">◉</div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpi-clientesDeuda">0</div>
+            <div class="kpi-label">Clientes con Deuda</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-purple">⬡</div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpi-ticket">S/ 0.00</div>
+            <div class="kpi-label">Ticket Promedio</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card chart-wide">
+          <div class="chart-header">
+            <span class="chart-title">Ventas últimos 7 días</span>
+          </div>
+          <div class="chart-body">
+            <canvas id="chartVentasDia"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Ventas por Categoría</span>
+          </div>
+          <div class="chart-body">
+            <canvas id="chartCategorias"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Métodos de Pago</span>
+          </div>
+          <div class="chart-body">
+            <canvas id="chartMetodos"></canvas>
+          </div>
+        </div>
+        <div class="chart-card chart-wide">
+          <div class="chart-header">
+            <span class="chart-title">Top 5 Productos más Vendidos</span>
+          </div>
+          <div class="chart-body">
+            <div id="topProductos" class="top-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ POS ════════ -->
+    <section class="module" id="mod-pos">
+      <div class="module-header">
+        <h1>Punto de Venta</h1>
+        <p class="module-subtitle">Registra una nueva venta</p>
+      </div>
+
+      <div class="pos-layout">
+        <!-- Panel izquierdo: catálogo -->
+        <div class="pos-catalog">
+          <div class="pos-filters">
+            <input type="text" id="posBuscar" class="pos-search" placeholder="Buscar producto…" />
+            <div class="pos-categories" id="posCategories"></div>
+          </div>
+          <div class="pos-products-grid" id="posProductsGrid"></div>
+        </div>
+
+        <!-- Panel derecho: orden -->
+        <div class="pos-order">
+          <div class="order-header">
+            <div class="order-meta">
+              <div class="form-group">
+                <label>Cliente</label>
+                <select id="posCliente">
+                  <option value="contado">— Contado —</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Tipo de Atención</label>
+                <select id="posTipoAtencion">
+                  <option value="mesa">Mesa</option>
+                  <option value="delivery">Delivery</option>
+                  <option value="llevar">Para Llevar</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="order-items" id="orderItems">
+            <div class="order-empty">
+              <span>Sin productos</span>
+              <small>Agrega productos del catálogo</small>
+            </div>
+          </div>
+
+          <div class="order-totals">
+            <div class="total-row">
+              <span>Subtotal</span>
+              <span id="posSubtotal">S/ 0.00</span>
+            </div>
+            <div class="total-row total-final">
+              <span>Total</span>
+              <span id="posTotal">S/ 0.00</span>
+            </div>
+          </div>
+
+          <div class="order-actions">
+            <button class="btn btn-ghost" id="posClearBtn">Limpiar</button>
+            <button class="btn btn-primary" id="posCheckoutBtn">Finalizar Venta</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ VENTAS ════════ -->
+    <section class="module" id="mod-ventas">
+      <div class="module-header">
+        <h1>Ventas</h1>
+        <p class="module-subtitle">Historial de todas las ventas</p>
+      </div>
+      <div class="table-toolbar">
+        <div class="filters-row">
+          <input type="date" id="filtVentaFecha" class="input-sm" />
+          <select id="filtVentaCliente" class="input-sm">
+            <option value="">Todos los clientes</option>
+          </select>
+          <select id="filtVentaTipo" class="input-sm">
+            <option value="">Todos los tipos</option>
+            <option value="mesa">Mesa</option>
+            <option value="delivery">Delivery</option>
+            <option value="llevar">Para Llevar</option>
+          </select>
+          <select id="filtVentaEstado" class="input-sm">
+            <option value="">Todos los estados</option>
+            <option value="pagado">Pagado</option>
+            <option value="pendiente">Pendiente</option>
+          </select>
+          <button class="btn btn-sm btn-secondary" id="filtVentaAplicar">Filtrar</button>
+          <button class="btn btn-sm btn-ghost" id="filtVentaLimpiar">Limpiar</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table" id="ventasTable">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>N° Venta</th>
+              <th>Cliente</th>
+              <th>Tipo</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="ventasTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ════════ CLIENTES ════════ -->
+    <section class="module" id="mod-clientes">
+      <div class="module-header row">
+        <div>
+          <h1>Clientes</h1>
+          <p class="module-subtitle">Gestión de clientes registrados</p>
+        </div>
+        <button class="btn btn-primary" id="btnNuevoCliente">+ Nuevo Cliente</button>
+      </div>
+      <div class="table-toolbar">
+        <input type="text" id="filtClienteNombre" class="input-sm" placeholder="Buscar por nombre…" />
+        <button class="btn btn-sm btn-secondary" id="filtClienteAplicar">Buscar</button>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nombre</th>
+              <th>Teléfono</th>
+              <th>Dirección</th>
+              <th>Deuda Actual</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="clientesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ════════ PRODUCTOS ════════ -->
+    <section class="module" id="mod-productos">
+      <div class="module-header row">
+        <div>
+          <h1>Productos</h1>
+          <p class="module-subtitle">Catálogo de productos</p>
+        </div>
+        <button class="btn btn-primary" id="btnNuevoProducto">+ Nuevo Producto</button>
+      </div>
+      <div class="table-toolbar">
+        <input type="text" id="filtProductoNombre" class="input-sm" placeholder="Buscar producto…" />
+        <select id="filtProductoCategoria" class="input-sm">
+          <option value="">Todas las categorías</option>
+          <option value="Entradas">Entradas</option>
+          <option value="Platos de Fondo">Platos de Fondo</option>
+          <option value="Bebidas">Bebidas</option>
+          <option value="Postres">Postres</option>
+        </select>
+        <select id="filtProductoEstado" class="input-sm">
+          <option value="">Todos los estados</option>
+          <option value="activo">Activo</option>
+          <option value="inactivo">Inactivo</option>
+        </select>
+        <button class="btn btn-sm btn-secondary" id="filtProductoAplicar">Filtrar</button>
+        <button class="btn btn-sm btn-ghost" id="filtProductoLimpiar">Limpiar</button>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="productosTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ════════ CUENTAS POR COBRAR ════════ -->
+    <section class="module" id="mod-cuentas">
+      <div class="module-header">
+        <h1>Cuentas por Cobrar</h1>
+        <p class="module-subtitle">Clientes con saldo pendiente</p>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Total Adeudado</th>
+              <th>Último Consumo</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuentasTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ════════ CAJA ════════ -->
+    <section class="module" id="mod-caja">
+      <div class="module-header">
+        <h1>Caja</h1>
+        <p class="module-subtitle">Control de apertura y cierre de caja</p>
+      </div>
+      <div class="caja-layout">
+        <!-- Apertura -->
+        <div class="caja-card" id="cajaAperturaPanel">
+          <div class="caja-card-header">
+            <span class="caja-icon">▣</span>
+            <span>Apertura de Caja</span>
+          </div>
+          <div class="caja-status" id="cajaStatusMsg">No hay caja abierta</div>
+          <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" id="cajaFecha" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Hora</label>
+            <input type="time" id="cajaHora" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Fondo Inicial (S/)</label>
+            <input type="number" id="cajaFondo" class="form-control" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <button class="btn btn-primary btn-block" id="cajaAbrirBtn">Abrir Caja</button>
+        </div>
+
+        <!-- Cierre -->
+        <div class="caja-card" id="cajaCierrePanel">
+          <div class="caja-card-header">
+            <span class="caja-icon caja-icon-red">▣</span>
+            <span>Cierre de Caja</span>
+          </div>
+          <div class="caja-resumen" id="cajaResumen">
+            <div class="resumen-row">
+              <span>Fondo Inicial</span>
+              <span id="rFondo">S/ 0.00</span>
+            </div>
+            <div class="resumen-row">
+              <span>Ventas en Efectivo</span>
+              <span id="rEfectivo">S/ 0.00</span>
+            </div>
+            <div class="resumen-row">
+              <span>Ventas por Yape</span>
+              <span id="rYape">S/ 0.00</span>
+            </div>
+            <div class="resumen-row">
+              <span>Ventas por Plin</span>
+              <span id="rPlin">S/ 0.00</span>
+            </div>
+            <div class="resumen-row">
+              <span>Ventas por Tarjeta</span>
+              <span id="rTarjeta">S/ 0.00</span>
+            </div>
+            <div class="resumen-row resumen-total">
+              <span>Total Recaudado</span>
+              <span id="rTotal">S/ 0.00</span>
+            </div>
+            <div class="resumen-row resumen-esperado">
+              <span>Caja Esperada</span>
+              <span id="rEsperada">S/ 0.00</span>
+            </div>
+          </div>
+          <button class="btn btn-danger btn-block" id="cajaCerrarBtn">Cerrar Caja</button>
+        </div>
+
+        <!-- Historial -->
+        <div class="caja-card caja-history">
+          <div class="caja-card-header">
+            <span>Historial de Cajas</span>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table" id="cajaHistorialTable">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Apertura</th>
+                  <th>Fondo</th>
+                  <th>Total Recaudado</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="cajaHistorialTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ REPORTES ════════ -->
+    <section class="module" id="mod-reportes">
+      <div class="module-header">
+        <h1>Reportes</h1>
+        <p class="module-subtitle">Genera reportes por período</p>
+      </div>
+      <div class="reportes-grid">
+        <div class="reporte-card" id="repVentasFecha">
+          <div class="reporte-icon">◈</div>
+          <div class="reporte-title">Ventas por Fecha</div>
+          <div class="reporte-filters">
+            <input type="date" id="repFechaDesde" class="form-control" />
+            <input type="date" id="repFechaHasta" class="form-control" />
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="reportes.ventasPorFecha()">Generar</button>
+        </div>
+        <div class="reporte-card" id="repVentasCliente">
+          <div class="reporte-icon">◉</div>
+          <div class="reporte-title">Ventas por Cliente</div>
+          <div class="reporte-filters">
+            <select id="repClienteSel" class="form-control">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="reportes.ventasPorCliente()">Generar</button>
+        </div>
+        <div class="reporte-card">
+          <div class="reporte-icon">⬡</div>
+          <div class="reporte-title">Productos más Vendidos</div>
+          <button class="btn btn-primary btn-sm" onclick="reportes.productosMasVendidos()">Generar</button>
+        </div>
+        <div class="reporte-card">
+          <div class="reporte-icon">▦</div>
+          <div class="reporte-title">Ventas por Categoría</div>
+          <button class="btn btn-primary btn-sm" onclick="reportes.ventasPorCategoria()">Generar</button>
+        </div>
+        <div class="reporte-card">
+          <div class="reporte-icon">▣</div>
+          <div class="reporte-title">Ventas por Método de Pago</div>
+          <button class="btn btn-primary btn-sm" onclick="reportes.ventasPorMetodo()">Generar</button>
+        </div>
+        <div class="reporte-card">
+          <div class="reporte-icon">◆</div>
+          <div class="reporte-title">Cuentas por Cobrar</div>
+          <button class="btn btn-primary btn-sm" onclick="reportes.cuentasPorCobrar()">Generar</button>
+        </div>
+      </div>
+      <div class="reporte-result" id="reporteResult"></div>
+    </section>
+
+  </main><!-- /content-area -->
+</div><!-- /main-wrapper -->
+
+<!-- ═══════════════════════════════════════════════
+     MODALES
+════════════════════════════════════════════════ -->
+
+<!-- Modal: Nuevo/Editar Producto -->
+<div class="modal-overlay" id="modalProducto">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalProductoTitle">Nuevo Producto</h2>
+      <button class="modal-close" data-close="modalProducto">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="prodId" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Código *</label>
+          <input type="text" id="prodCodigo" class="form-control" placeholder="P001" />
+        </div>
+        <div class="form-group">
+          <label>Estado</label>
+          <select id="prodEstado" class="form-control">
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Nombre *</label>
+        <input type="text" id="prodNombre" class="form-control" placeholder="Nombre del producto" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Categoría *</label>
+          <select id="prodCategoria" class="form-control">
+            <option value="Entradas">Entradas</option>
+            <option value="Platos de Fondo">Platos de Fondo</option>
+            <option value="Bebidas">Bebidas</option>
+            <option value="Postres">Postres</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Precio (S/) *</label>
+          <input type="number" id="prodPrecio" class="form-control" min="0" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalProducto">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarProducto">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nuevo/Editar Cliente -->
+<div class="modal-overlay" id="modalCliente">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalClienteTitle">Nuevo Cliente</h2>
+      <button class="modal-close" data-close="modalCliente">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cliId" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Código *</label>
+          <input type="text" id="cliCodigo" class="form-control" placeholder="C001" />
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" id="cliTelefono" class="form-control" placeholder="999 999 999" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Nombre *</label>
+        <input type="text" id="cliNombre" class="form-control" placeholder="Nombre completo" />
+      </div>
+      <div class="form-group">
+        <label>Dirección</label>
+        <input type="text" id="cliDireccion" class="form-control" placeholder="Dirección" />
+      </div>
+      <div class="form-group">
+        <label>Observaciones</label>
+        <textarea id="cliObservaciones" class="form-control" rows="3" placeholder="Notas adicionales…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalCliente">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarCliente">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Checkout POS -->
+<div class="modal-overlay" id="modalCheckout">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h2>Finalizar Venta</h2>
+      <button class="modal-close" data-close="modalCheckout">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="checkout-summary">
+        <div class="checkout-total-label">Total a Pagar</div>
+        <div class="checkout-total-value" id="checkoutTotal">S/ 0.00</div>
+      </div>
+      <div class="form-group">
+        <label>Tipo de Pago</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="tipoPago" value="inmediato" checked /> Pago Inmediato
+          </label>
+          <label class="radio-option" id="radioCuentaOption">
+            <input type="radio" name="tipoPago" value="cuenta" /> Registrar en Cuenta
+          </label>
+        </div>
+      </div>
+      <div id="metodoPagoSection">
+        <div class="form-group">
+          <label>Método de Pago</label>
+          <div class="payment-methods">
+            <label class="payment-method active" data-method="efectivo">
+              <input type="radio" name="metodoPago" value="efectivo" checked />
+              <span>💵 Efectivo</span>
+            </label>
+            <label class="payment-method" data-method="yape">
+              <input type="radio" name="metodoPago" value="yape" />
+              <span>📱 Yape</span>
+            </label>
+            <label class="payment-method" data-method="plin">
+              <input type="radio" name="metodoPago" value="plin" />
+              <span>📲 Plin</span>
+            </label>
+            <label class="payment-method" data-method="tarjeta">
+              <input type="radio" name="metodoPago" value="tarjeta" />
+              <span>💳 Tarjeta</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalCheckout">Cancelar</button>
+      <button class="btn btn-primary" id="btnConfirmarVenta">Confirmar Venta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Detalle Venta -->
+<div class="modal-overlay" id="modalDetalleVenta">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="detalleVentaTitle">Detalle de Venta</h2>
+      <button class="modal-close" data-close="modalDetalleVenta">✕</button>
+    </div>
+    <div class="modal-body" id="detalleVentaBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalDetalleVenta">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Cuenta del Cliente -->
+<div class="modal-overlay" id="modalCuenta">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2 id="modalCuentaTitle">Cuenta del Cliente</h2>
+      <button class="modal-close" data-close="modalCuenta">✕</button>
+    </div>
+    <div class="modal-body" id="modalCuentaBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalCuenta">Cerrar</button>
+      <button class="btn btn-primary" id="btnRegistrarPago">Registrar Pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Registrar Pago -->
+<div class="modal-overlay" id="modalPago">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h2>Registrar Pago</h2>
+      <button class="modal-close" data-close="modalPago">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="pagoClienteId" />
+      <div class="form-group">
+        <label>Deuda Actual</label>
+        <div class="deuda-display" id="pagoDeudaActual">S/ 0.00</div>
+      </div>
+      <div class="form-group">
+        <label>Monto a Pagar (S/) *</label>
+        <input type="number" id="pagoMonto" class="form-control" min="0.01" step="0.01" placeholder="0.00" />
+      </div>
+      <div class="form-group">
+        <label>Método de Pago</label>
+        <select id="pagoMetodo" class="form-control">
+          <option value="efectivo">Efectivo</option>
+          <option value="yape">Yape</option>
+          <option value="plin">Plin</option>
+          <option value="tarjeta">Tarjeta</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Observación</label>
+        <input type="text" id="pagoObservacion" class="form-control" placeholder="Opcional…" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalPago">Cancelar</button>
+      <button class="btn btn-primary" id="btnConfirmarPago">Confirmar Pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Historial Cliente -->
+<div class="modal-overlay" id="modalHistorialCliente">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2 id="modalHistorialTitle">Historial del Cliente</h2>
+      <button class="modal-close" data-close="modalHistorialCliente">✕</button>
+    </div>
+    <div class="modal-body" id="modalHistorialBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalHistorialCliente">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notificación -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
